@@ -77,23 +77,4 @@ def naturalsize(
     Returns:
         str: Human readable representation of a filesize.
     """
-    if gnu:
-        suffix = suffixes["gnu"]
-    elif binary:
-        suffix = suffixes["binary"]
-    else:
-        suffix = suffixes["decimal"]
-
-    base = 1024 if (gnu or binary) else 1000
-    bytes_ = float(value)
-    abs_bytes = abs(bytes_)
-
-    if abs_bytes == 1 and not gnu:
-        return f"{int(bytes_)} Byte"
-
-    if abs_bytes < base:
-        return f"{int(bytes_)}B" if gnu else f"{int(bytes_)} Bytes"
-
-    exp = int(min(log(abs_bytes, base), len(suffix)))
-    ret: str = format % (bytes_ / (base**exp)) + suffix[exp - 1]
-    return ret
+    pass

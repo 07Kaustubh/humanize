@@ -20,15 +20,7 @@ if TYPE_CHECKING:
 
 def _format_not_finite(value: float) -> str:
     """Utility function to handle infinite and nan cases."""
-    import math
-
-    if math.isnan(value):
-        return "NaN"
-    if math.isinf(value) and value < 0:
-        return "-Inf"
-    if math.isinf(value) and value > 0:
-        return "+Inf"
-    return ""
+    pass
 
 
 def ordinal(value: NumberOrString, gender: str = "male") -> str:
@@ -68,43 +60,7 @@ def ordinal(value: NumberOrString, gender: str = "male") -> str:
     Returns:
         str: Ordinal string.
     """
-    import math
-
-    try:
-        if not math.isfinite(float(value)):
-            return _format_not_finite(float(value))
-        value = int(value)
-    except (TypeError, ValueError):
-        return str(value)
-    if gender == "male":
-        t = (
-            P_("0 (male)", "th"),
-            P_("1 (male)", "st"),
-            P_("2 (male)", "nd"),
-            P_("3 (male)", "rd"),
-            P_("4 (male)", "th"),
-            P_("5 (male)", "th"),
-            P_("6 (male)", "th"),
-            P_("7 (male)", "th"),
-            P_("8 (male)", "th"),
-            P_("9 (male)", "th"),
-        )
-    else:
-        t = (
-            P_("0 (female)", "th"),
-            P_("1 (female)", "st"),
-            P_("2 (female)", "nd"),
-            P_("3 (female)", "rd"),
-            P_("4 (female)", "th"),
-            P_("5 (female)", "th"),
-            P_("6 (female)", "th"),
-            P_("7 (female)", "th"),
-            P_("8 (female)", "th"),
-            P_("9 (female)", "th"),
-        )
-    if value % 100 in (11, 12, 13):  # special case
-        return f"{value}{t[0]}"
-    return f"{value}{t[value % 10]}"
+    pass
 
 
 def intcomma(value: NumberOrString, ndigits: int | None = None) -> str:
@@ -141,38 +97,7 @@ def intcomma(value: NumberOrString, ndigits: int | None = None) -> str:
     Returns:
         str: String containing commas every three digits.
     """
-    import math
-
-    thousands_sep = thousands_separator()
-    decimal_sep = decimal_separator()
-    try:
-        if isinstance(value, str):
-            value = value.replace(thousands_sep, "").replace(decimal_sep, ".")
-            if not math.isfinite(float(value)):
-                return _format_not_finite(float(value))
-            if "." in value:
-                value = float(value)
-            else:
-                value = int(value)
-        else:
-            if not math.isfinite(float(value)):
-                return _format_not_finite(float(value))
-            float(value)
-    except (TypeError, ValueError):
-        return str(value)
-
-    if ndigits is not None:
-        orig = "{0:.{1}f}".format(value, ndigits)
-    else:
-        orig = str(value)
-    orig = orig.replace(".", decimal_sep)
-    import re
-
-    while True:
-        new = re.sub(r"^(-?\d+)(\d{3})", rf"\g<1>{thousands_sep}\g<2>", orig)
-        if orig == new:
-            return new
-        orig = new
+    pass
 
 
 powers = [10**x for x in (3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 100)]
@@ -227,43 +152,7 @@ def intword(value: NumberOrString, format: str = "%.1f") -> str:
         str: Friendly text representation as a string, unless the value passed could not
             be coaxed into an `int`.
     """
-    import math
-
-    try:
-        if not math.isfinite(float(value)):
-            return _format_not_finite(float(value))
-        value = int(value)
-    except (TypeError, ValueError):
-        return str(value)
-
-    if value < 0:
-        value *= -1
-        negative_prefix = "-"
-    else:
-        negative_prefix = ""
-
-    if value < powers[0]:
-        return f"{negative_prefix}{value}"
-
-    ordinal = bisect.bisect_right(powers, value)
-    largest_ordinal = ordinal == len(powers)
-
-    # Consider the biggest power of 10 that is smaller than value
-    ordinal -= 1
-    power = powers[ordinal]
-    chopped = value / power
-    rounded_value = float(format % chopped)
-
-    if not largest_ordinal and rounded_value * power == powers[ordinal + 1]:
-        # After rounding, we end up just at the next power
-        ordinal += 1
-        rounded_value = 1.0
-
-    singular, plural = human_powers[ordinal]
-    unit = _ngettext(singular, plural, math.ceil(rounded_value))
-    decimal_sep = decimal_separator()
-    number = (format % rounded_value).replace(".", decimal_sep)
-    return f"{negative_prefix}{number} {unit}"
+    pass
 
 
 def apnumber(value: NumberOrString) -> str:
@@ -294,28 +183,7 @@ def apnumber(value: NumberOrString) -> str:
             returns a string unless the value was not `int`-able, then `str(value)`
             is returned.
     """
-    import math
-
-    try:
-        if not math.isfinite(float(value)):
-            return _format_not_finite(float(value))
-        value = int(value)
-    except (TypeError, ValueError):
-        return str(value)
-    if not 0 <= value < 10:
-        return str(value)
-    return (
-        _("zero"),
-        _("one"),
-        _("two"),
-        _("three"),
-        _("four"),
-        _("five"),
-        _("six"),
-        _("seven"),
-        _("eight"),
-        _("nine"),
-    )[value]
+    pass
 
 
 def fractional(value: NumberOrString) -> str:
@@ -357,29 +225,7 @@ def fractional(value: NumberOrString) -> str:
     Returns:
         str: Fractional number as a string.
     """
-    import math
-
-    try:
-        number = float(value)
-        if not math.isfinite(number):
-            return _format_not_finite(number)
-    except (TypeError, ValueError):
-        return str(value)
-    from fractions import Fraction
-
-    whole_number = int(number)
-    frac = Fraction(number - whole_number).limit_denominator(1000)
-    numerator = frac.numerator
-    denominator = frac.denominator
-    if whole_number and not numerator and denominator == 1:
-        # this means that an integer was passed in
-        # (or variants of that integer like 1.0000)
-        return f"{whole_number:.0f}"
-
-    if not whole_number:
-        return f"{numerator:.0f}/{denominator:.0f}"
-
-    return f"{whole_number:.0f} {numerator:.0f}/{denominator:.0f}"
+    pass
 
 
 def scientific(value: NumberOrString, precision: int = 2) -> str:
@@ -413,42 +259,7 @@ def scientific(value: NumberOrString, precision: int = 2) -> str:
     Returns:
         str: Number in scientific notation z.wq x 10ⁿ.
     """
-    import math
-
-    exponents = {
-        "0": "⁰",
-        "1": "¹",
-        "2": "²",
-        "3": "³",
-        "4": "⁴",
-        "5": "⁵",
-        "6": "⁶",
-        "7": "⁷",
-        "8": "⁸",
-        "9": "⁹",
-        "-": "⁻",
-    }
-    try:
-        value = float(value)
-        if not math.isfinite(value):
-            return _format_not_finite(value)
-    except (ValueError, TypeError):
-        return str(value)
-    fmt = f"{{:.{str(int(precision))}e}}"
-    n = fmt.format(value)
-    part1, part2 = n.split("e")
-    # Remove redundant leading '+' or '0's (preserving the last '0' for 10⁰).
-    import re
-
-    part2 = re.sub(r"^\+?(\-?)0*(.+)$", r"\1\2", part2)
-
-    new_part2 = []
-    for char in part2:
-        new_part2.append(exponents[char])
-
-    final_str = part1 + " x 10" + "".join(new_part2)
-
-    return final_str
+    pass
 
 
 def clamp(
@@ -498,34 +309,7 @@ def clamp(
             will be prepended with a token indicating as such.
 
     """
-    import math
-
-    if value is None:
-        return None
-
-    if not math.isfinite(value):
-        return _format_not_finite(value)
-
-    if floor is not None and value < floor:
-        value = floor
-        token = floor_token
-    elif ceil is not None and value > ceil:
-        value = ceil
-        token = ceil_token
-    else:
-        token = ""
-
-    if isinstance(format, str):
-        return token + format.format(value)
-
-    if callable(format):
-        return token + format(value)
-
-    msg = (
-        "Invalid format. Must be either a valid formatting string, or a function "
-        "that accepts value and returns a string."
-    )
-    raise ValueError(msg)
+    pass
 
 
 def metric(value: float, unit: str = "", precision: int = 3) -> str:
@@ -563,26 +347,4 @@ def metric(value: float, unit: str = "", precision: int = 3) -> str:
     Returns:
         str:
     """
-    import math
-
-    if not math.isfinite(value):
-        return _format_not_finite(value)
-    exponent = int(math.floor(math.log10(abs(value)))) if value != 0 else 0
-
-    if exponent >= 33 or exponent < -30:
-        return scientific(value, precision - 1) + unit
-
-    value /= 10 ** (exponent // 3 * 3)
-    if exponent >= 3:
-        ordinal_ = "kMGTPEZYRQ"[exponent // 3 - 1]
-    elif exponent < 0:
-        ordinal_ = "mμnpfazyrq"[(-exponent - 1) // 3]
-    else:
-        ordinal_ = ""
-    value_ = format(value, f".{int(max(0, precision - exponent % 3 - 1))}f")
-    if not (unit or ordinal_) or unit in ("°", "′", "″"):
-        space = ""
-    else:
-        space = " "
-
-    return f"{value_}{space}{ordinal_}{unit}"
+    pass

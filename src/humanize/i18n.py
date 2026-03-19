@@ -38,21 +38,11 @@ _DECIMAL_SEPARATOR = {
 
 
 def _get_default_locale_path() -> pathlib.Path | None:
-    package = __spec__ and __spec__.parent
-    if not package:
-        return None
-
-    import importlib.resources
-
-    with importlib.resources.as_file(importlib.resources.files(package)) as pkg:
-        return pkg / "locale"
+    pass
 
 
 def get_translation() -> gettext_module.NullTranslations:
-    try:
-        return _TRANSLATIONS[_CURRENT.locale]
-    except (AttributeError, KeyError):
-        return _TRANSLATIONS[None]
+    pass
 
 
 def activate(
@@ -73,29 +63,12 @@ def activate(
     Raises:
         FileNotFoundError: If humanize cannot find the locale folder.
     """
-    if locale is None or locale.startswith("en"):
-        _CURRENT.locale = None
-        return _TRANSLATIONS[None]
-
-    if path is None:
-        path = _get_default_locale_path()
-
-    if path is None:
-        msg = (
-            "Humanize cannot determinate the default location of the 'locale' folder. "
-            "You need to pass the path explicitly."
-        )
-        raise FileNotFoundError(msg)
-    if locale not in _TRANSLATIONS:
-        translation = gettext_module.translation("humanize", path, [locale])
-        _TRANSLATIONS[locale] = translation
-    _CURRENT.locale = locale
-    return _TRANSLATIONS[locale]
+    pass
 
 
 def deactivate() -> None:
     """Deactivate internationalisation."""
-    _CURRENT.locale = None
+    pass
 
 
 def _gettext(message: str) -> str:
@@ -107,7 +80,7 @@ def _gettext(message: str) -> str:
     Returns:
         str: Translated text.
     """
-    return get_translation().gettext(message)
+    pass
 
 
 def _pgettext(msgctxt: str, message: str) -> str:
@@ -123,7 +96,7 @@ def _pgettext(msgctxt: str, message: str) -> str:
     Returns:
         str: Translated text.
     """
-    return get_translation().pgettext(msgctxt, message)
+    pass
 
 
 def _ngettext(message: str, plural: str, num: int) -> str:
@@ -138,7 +111,7 @@ def _ngettext(message: str, plural: str, num: int) -> str:
     Returns:
         str: Translated text.
     """
-    return get_translation().ngettext(message, plural, num)
+    pass
 
 
 def _gettext_noop(message: str) -> str:
@@ -157,7 +130,7 @@ def _gettext_noop(message: str) -> str:
     Returns:
         str: Original text, unchanged.
     """
-    return message
+    pass
 
 
 def _ngettext_noop(singular: str, plural: str) -> tuple[str, str]:
@@ -186,11 +159,7 @@ def thousands_separator() -> str:
     Returns:
          str: Thousands separator.
     """
-    try:
-        sep = _THOUSANDS_SEPARATOR[_CURRENT.locale]
-    except (AttributeError, KeyError):
-        sep = ","
-    return sep
+    pass
 
 
 def decimal_separator() -> str:
@@ -199,8 +168,4 @@ def decimal_separator() -> str:
     Returns:
          str: Decimal separator.
     """
-    try:
-        sep = _DECIMAL_SEPARATOR[_CURRENT.locale]
-    except (AttributeError, KeyError):
-        sep = "."
-    return sep
+    pass
